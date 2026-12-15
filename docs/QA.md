@@ -119,3 +119,17 @@ The sandbox blocked the local HTTP server, and the documented Playwright build
 could not be installed locally. The full [product QA script](../qa/check_product.py)
 and axe checks are wired into CI. HTTP asset checks, CI, physical Safari, and a
 screen-reader audit remain unverified.
+
+### Product motion upgrade
+
+The hero plays one 4.6-second pass. The motion suite checks that each sequence
+finishes within six seconds and covers replay, the shared pause control,
+offscreen pause, simulated tab hiding, reduced motion, and the static page with
+JavaScript disabled. Layout and console checks cover nine widths from 320 to
+1280px, including both sides of the 700px breakpoint.
+
+Local syntax and static checks passed. The workspace blocked the HTTP listener
+and the isolated Chromium process exited before page load, so the browser suite
+and screenshot captures remain pending. With the local preview running and Chromium installed, set `QA_MOTION_SHOTS=docs/qa/product` when running
+[product QA](../qa/check_product.py) to save the hero split and tamper recheck
+frames at 1280px and 390px.

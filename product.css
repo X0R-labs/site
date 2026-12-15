@@ -1,4 +1,7 @@
 /* Product diagrams use the site's palette and keep every outcome in HTML. */
+html:has(.product) {
+  scroll-behavior: auto;
+}
 .product {
   --product-panel: #0d1829;
   --product-node: #121f34;
@@ -106,48 +109,6 @@
   color: var(--product-muted);
   font-size: 0.84rem;
 }
-.product-path li + li::before,
-.flow-branches .product-path li:first-child::before {
-  content: "";
-  position: absolute;
-  bottom: calc(100% + 1px);
-  left: 50%;
-  height: 14px;
-  border-left: 1px solid var(--bright);
-}
-.flow-branches {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin-top: 28px;
-  gap: 10px;
-}
-.flow-branches::before,
-.flow-branches::after {
-  content: "";
-  position: absolute;
-  bottom: calc(100% + 14px);
-  height: 14px;
-}
-.flow-branches::before {
-  left: 50%;
-  border-left: 1px solid var(--bright);
-}
-.flow-branches::after {
-  left: calc(25% - 2.5px);
-  right: calc(25% - 2.5px);
-  border-bottom: 1px solid var(--bright);
-}
-.flow-outcomes {
-  align-content: start;
-  gap: 4px;
-}
-.flow-outcomes li + li::before {
-  content: none;
-}
-.product-cue:nth-child(2) { --step: 1; }
-.product-cue:nth-child(3) { --step: 2; }
-.product-cue:nth-child(4) { --step: 3; }
 .product .product-allowed {
   color: var(--cyan);
 }
@@ -188,10 +149,6 @@
 .product-features .text-link,
 .product-try .text-link {
   color: #2945a7;
-}
-.product-inventory {
-  margin-top: 16px;
-  color: #3d4a62;
 }
 .product-case {
   border-top: 1px solid var(--line);
@@ -234,8 +191,7 @@
   border-color: var(--cyan);
   color: var(--cyan);
 }
-.product-steps,
-.product-chain {
+.product-steps {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .product-steps li > :first-child,
@@ -243,7 +199,6 @@
   display: block;
   margin-bottom: 4px;
 }
-.product-steps li span + span,
 .operator-steps li span + strong {
   display: block;
   margin-top: 6px;
@@ -273,7 +228,7 @@
 .chart-denied {
   fill: var(--product-denied);
 }
-.chart-denied path {
+.chart-zero {
   stroke: var(--product-denied);
   stroke-width: 2px;
 }
@@ -304,25 +259,6 @@
   width: 25%;
   text-align: right;
 }
-.product-chain li + li::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  right: calc(100% + 1px);
-  width: 14px;
-  border: 0 solid var(--bright);
-  border-top-width: 2px;
-}
-.product-chain li.chain-edited::before {
-  border-color: var(--product-denied);
-  border-top-style: dashed;
-}
-.chain-edited span {
-  color: var(--product-denied);
-}
-.chain-verdict {
-  margin-top: 14px;
-}
 .product-request {
   max-width: none;
   margin-bottom: 12px;
@@ -336,7 +272,7 @@
 .product-deployments {
   background: #101b2d;
 }
-.product-deployment-grid .product-path {
+.deployment-route {
   margin: 18px 0 8px;
 }
 .product-try {
@@ -352,39 +288,11 @@
   font-size: 0.9rem;
 }
 
-/* One finite pass. The CSS clock stops for global, viewport and tab pauses. */
-.product-sequence.is-running .product-cue {
-  animation: product-cue 620ms ease calc(var(--step, 0) * 480ms) 1;
-}
-.product-sequence.is-running .chain-edited {
-  animation: product-cue 620ms ease 480ms 1, product-edit 620ms ease 1920ms 1;
-}
-.product-sequence.is-running .chain-edited::before {
-  animation: product-break 1920ms linear 1;
-}
-@keyframes product-cue {
-  40%, 65% {
-    border-color: var(--cyan);
-    box-shadow: inset 0 0 0 1px var(--cyan);
+@media (prefers-reduced-motion: reduce) {
+  .product #motion-toggle,
+  .product [data-replay-label] {
+    display: none;
   }
-}
-@keyframes product-edit {
-  40%, 65% {
-    border-color: var(--product-denied);
-    box-shadow: inset 0 0 0 1px var(--product-denied);
-  }
-}
-@keyframes product-break {
-  from, to {
-    border-color: var(--bright);
-    border-style: solid;
-  }
-}
-.product[data-motion-paused] .product-cue,
-.product[data-motion-paused] .product-cue::before,
-.product-sequence:not(.is-visible) .product-cue,
-.product-sequence:not(.is-visible) .product-cue::before {
-  animation-play-state: paused;
 }
 
 @media (max-width: 960px) {
@@ -402,22 +310,6 @@
   .product-steps {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .product-chain {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .product-chain li + li::before {
-    top: auto;
-    bottom: calc(100% + 1px);
-    left: 50%;
-    right: auto;
-    width: auto;
-    height: 14px;
-    border-top-width: 0;
-    border-left-width: 2px;
-  }
-  .product-chain li.chain-edited::before {
-    border-left-style: dashed;
-  }
 }
 @media (max-width: 430px) {
   .product-features,
@@ -427,4 +319,573 @@
   .product-links {
     column-gap: 18px;
   }
+}
+
+/* The card rows and the SVG rails share the same coordinate grid. */
+.route-diagram {
+  position: relative;
+  --route-gap: 17;
+}
+.hero-route {
+  height: 28rem;
+  --route-height: 420;
+  --route-rows: 56fr 46fr 58fr 73fr 51fr 51fr;
+}
+.deployment-route {
+  height: 16.5rem;
+  --route-height: 216;
+  --route-rows: 58fr 58fr 66fr;
+}
+.route-cards {
+  height: 100%;
+  grid-template: var(--route-rows) / repeat(2, minmax(0, 1fr));
+  gap: calc(100% * var(--route-gap) / var(--route-height)) calc(100% * 10 / 360);
+}
+.route-cards li {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  grid-column: 1 / -1;
+  min-width: 0;
+  min-height: 0;
+  padding: 2px 8px 2px 11%;
+}
+.route-cards .route-branch {
+  grid-column: auto;
+  padding-left: 21%;
+}
+.route-cards .route-record {
+  padding-right: 38px;
+}
+.route-map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  color: var(--bright);
+}
+.route-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.6;
+}
+.route-port {
+  stroke: currentColor;
+  stroke-width: 1.25;
+  vector-effect: non-scaling-stroke;
+  fill: var(--product-node);
+}
+.route-map .route-allow {
+  color: var(--cyan);
+}
+.route-map .route-deny,
+.route-barrier {
+  color: var(--product-denied);
+}
+.route-barrier {
+  stroke-width: 2;
+  opacity: 1;
+}
+.route-packet {
+  fill: currentColor;
+  filter: drop-shadow(0 0 3px currentColor);
+  opacity: 0;
+}
+.route-scan {
+  position: absolute;
+  left: 11%;
+  right: 8px;
+  top: 7px;
+  height: 1px;
+  background: var(--cyan);
+  opacity: 0;
+}
+.route-icon {
+  position: absolute;
+  right: 10px;
+  top: calc(50% - 12px);
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: var(--cyan);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.route-refusal strong {
+  align-self: flex-start;
+  padding: 0 5px;
+  border: 1px solid currentColor;
+}
+.key-mark {
+  stroke: var(--ink);
+  fill: none;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+.story-call {
+  overflow: hidden;
+}
+.story-chip {
+  width: fit-content;
+  max-width: 100%;
+  padding: 3px 6px;
+  border: 1px solid #546b91;
+  background: var(--product-panel);
+}
+.story-chip code {
+  font-size: 0.83rem;
+}
+.story-chip code span {
+  white-space: nowrap;
+}
+.story-result {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 4px;
+}
+.story-result .story-verdict {
+  width: fit-content;
+  padding: 1px 7px;
+  border: 1px solid currentColor;
+  font-weight: 700;
+}
+.story-handler {
+  width: 23px;
+  height: 23px;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+.story-handler.product-denied .story-handler-body {
+  opacity: 0.68;
+}
+.story-strike {
+  stroke-width: 2;
+}
+
+.chart-bar,
+.chart-split-left,
+.chart-split-right {
+  transform-box: fill-box;
+}
+.chart-bar {
+  transform-origin: center bottom;
+}
+.chart-split-left {
+  transform-origin: right center;
+}
+.chart-split-right {
+  transform-origin: left center;
+}
+.chart-initial,
+.chart-middle {
+  opacity: 0;
+}
+.product-chart .chart-zero-label {
+  fill: var(--product-denied);
+}
+
+.chain-diagram {
+  position: relative;
+}
+.product-chain {
+  grid-auto-rows: 1fr;
+  gap: 22px;
+}
+.product-chain li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 12px;
+  padding-left: 38px;
+}
+.product-chain li strong {
+  margin: 0;
+}
+.product-chain li::before {
+  content: "";
+  position: absolute;
+  left: 17px;
+  top: calc(50% - 4px);
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--cyan);
+  border-radius: 50%;
+}
+.chain-link {
+  position: absolute;
+  top: calc(100% + 1px);
+  left: 14px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  color: var(--product-muted);
+  font-size: 0.72rem;
+}
+.chain-link svg {
+  width: 14px;
+  height: 22px;
+  stroke: var(--cyan);
+  stroke-width: 1.5;
+  fill: none;
+}
+.chain-edited .chain-intact {
+  opacity: 0;
+}
+.chain-crack {
+  stroke: var(--product-denied);
+}
+.product-chain .chain-edit {
+  display: inline-grid;
+}
+.chain-edit > span {
+  grid-area: 1 / 1;
+}
+.chain-before {
+  opacity: 0;
+}
+.chain-track {
+  position: absolute;
+  /* Equivalent to half of one row, excluding the three 22px gaps. */
+  inset: calc(12.5% - 8.25px) auto calc(12.5% - 8.25px) 22px;
+  pointer-events: none;
+}
+.chain-track i {
+  position: absolute;
+  inset: 0;
+  color: var(--cyan);
+  opacity: 0;
+}
+.chain-track i::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 7px currentColor;
+}
+.chain-track .chain-recheck {
+  color: var(--product-denied);
+}
+.chain-verdict {
+  margin-top: 14px;
+}
+
+/* CSS owns the timelines so packets, text and counters share the same pauses. */
+.hero-route {
+  --request-delay: 350ms;
+  --fork-delay: 1570ms;
+  --record-delay: 2740ms;
+  --anchor-delay: 3750ms;
+}
+.route-diagram.is-running .route-line {
+  animation: draw-line 630ms ease-out both;
+}
+@keyframes draw-line {
+  from { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  to { stroke-dasharray: 1; stroke-dashoffset: 0; }
+}
+.hero-route.is-running .route-line.route-allow,
+.hero-route.is-running .route-line.route-deny,
+.hero-route.is-running .route-barrier {
+  animation-delay: 970ms;
+}
+.hero-route.is-running :is(#hero-log-allow, #hero-log-deny, #hero-anchor) {
+  animation-delay: 2260ms;
+}
+.hero-request { --from-y: 28px; --to-y: 165px; }
+.hero-allow { --from-y: 165px; --to-y: 248px; }
+.hero-log-allow { --from-y: 248px; --to-y: 327px; }
+.hero-anchor { --from-y: 327px; --to-y: 395px; }
+.hero-route.is-running .hero-request {
+  animation: request-check 1220ms linear var(--request-delay);
+}
+.hero-route.is-running .route-scan {
+  animation: policy-scan 430ms ease-in-out 1150ms;
+}
+.hero-route.is-running .hero-allow {
+  animation: request-park 1170ms linear var(--fork-delay);
+}
+.hero-route.is-running .hero-deny {
+  animation: hero-stop 1170ms linear var(--fork-delay);
+}
+.hero-route.is-running .hero-deny circle {
+  animation: request-shake 240ms ease-out 2430ms;
+}
+.hero-route.is-running .hero-log-allow {
+  animation: request-travel 850ms linear var(--record-delay);
+}
+.hero-route.is-running .hero-log-deny {
+  animation: denied-record 850ms linear var(--record-delay);
+}
+.hero-route.is-running .hero-anchor {
+  animation: request-travel 510ms linear var(--anchor-delay);
+}
+.hero-route.is-running .route-log {
+  --slide-x: 12px;
+  animation: slide-in 370ms ease-out 3500ms both;
+}
+.hero-route.is-running .route-seal {
+  animation: stamp-in 410ms ease-out 4180ms both;
+}
+@keyframes request-check {
+  0% { opacity: 0; transform: translate(21px, var(--from-y)); }
+  7% { opacity: 1; }
+  64%, 100% { opacity: 1; transform: translate(21px, var(--to-y)); }
+}
+@keyframes request-travel {
+  0% { opacity: 0; transform: translate(21px, var(--from-y)); }
+  8%, 92% { opacity: 1; }
+  100% { opacity: 0; transform: translate(21px, var(--to-y)); }
+}
+@keyframes request-park {
+  0% { opacity: 1; transform: translate(21px, var(--from-y)); }
+  60%, 100% { opacity: 1; transform: translate(21px, var(--to-y)); }
+}
+@keyframes hero-stop {
+  0% { opacity: 1; transform: translate(21px, 165px); }
+  12% { transform: translate(21px, 202px); }
+  58% { transform: translate(203px, 202px); }
+  74%, 100% { transform: translate(203px, 251px); }
+  85% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes denied-record {
+  0% { opacity: 0; transform: translate(203px, 267px); }
+  8%, 92% { opacity: 1; }
+  11% { transform: translate(203px, 292px); }
+  85% { transform: translate(21px, 292px); }
+  100% { opacity: 0; transform: translate(21px, 327px); }
+}
+@keyframes request-shake {
+  25% { transform: translateX(-2px); }
+  65% { transform: translateX(2px); }
+}
+@keyframes policy-scan {
+  10%, 80% { opacity: 0.7; }
+  to { opacity: 0; transform: translateY(32px); }
+}
+
+.story-call:nth-child(2), .chart-run:nth-child(2) { --index: 1; }
+.story-call:nth-child(3), .chart-run:nth-child(3) { --index: 2; }
+.story-call:nth-child(4), .chart-run:nth-child(4) { --index: 3; }
+.story-call {
+  --call-time: calc(var(--index, 0) * 900ms);
+}
+#story-sequence.is-running .story-chip {
+  --slide-x: -16px;
+  animation: slide-in 270ms ease-out var(--call-time) both;
+}
+#story-sequence.is-running .story-verdict {
+  animation: stamp-in 240ms ease-out calc(var(--call-time) + 290ms) both;
+}
+#story-sequence.is-running .story-handler.product-allowed {
+  animation: handler-run 320ms ease-out calc(var(--call-time) + 510ms) both;
+}
+#story-sequence.is-running .story-strike {
+  animation: draw-line 240ms ease-out calc(var(--call-time) + 510ms) both;
+}
+#story-sequence.is-running .story-call > span {
+  animation: reveal-in 230ms ease-out calc(var(--call-time) + 400ms) both;
+}
+@keyframes handler-run {
+  from { opacity: 0.25; scale: 0.88; }
+  50% { opacity: 1; scale: 1.24; }
+  to { opacity: 1; scale: 1; }
+}
+@keyframes slide-in {
+  from { opacity: 0; transform: translate(var(--slide-x, 0px), var(--slide-y, 0px)); }
+}
+@keyframes stamp-in {
+  from { opacity: 0; transform: scale(0.74); }
+  65% { opacity: 1; transform: scale(1.09); }
+}
+
+.chart-run {
+  --bar-time: calc(var(--index, 0) * 240ms);
+}
+#runs-chart.is-running .chart-bar {
+  animation: bar-grow 430ms ease-out var(--bar-time) both;
+}
+#runs-chart.is-running :is(.chart-zero, .chart-zero-label) {
+  animation: reveal-in 270ms ease-out var(--bar-time) both;
+}
+#runs-chart.is-running .chart-initial {
+  animation: count-hide 430ms linear var(--bar-time) both;
+}
+#runs-chart.is-running .chart-final {
+  animation: count-show 430ms linear var(--bar-time) both;
+}
+#split-chart.is-running :is(.chart-split-left, .chart-split-right) {
+  animation: split-sweep 850ms ease-out both;
+}
+#split-chart.is-running .chart-split-label {
+  animation: split-label 850ms ease-out both;
+}
+.chart-split-label:first-child {
+  --label-x: 42px;
+}
+.chart-split-label:nth-child(2) {
+  --label-x: -42px;
+}
+@keyframes split-label {
+  from { transform: translateX(var(--label-x)); }
+}
+#split-chart.is-running .chart-initial {
+  animation: count-hide 370ms linear both;
+}
+#split-chart.is-running .chart-middle {
+  animation: count-hide 350ms linear 370ms forwards;
+}
+#split-chart.is-running .chart-final {
+  animation: count-show 720ms linear both;
+}
+@keyframes bar-grow {
+  from { transform: scaleY(0); }
+}
+@keyframes split-sweep {
+  /* The initial segment is wide enough to keep its zero legible. */
+  from { transform: scaleX(0.25); }
+}
+@keyframes count-hide {
+  0%, 99% { opacity: 1; }
+  to { opacity: 0; }
+}
+}
+@keyframes count-show {
+  0%, 99% { opacity: 0; }
+  to { opacity: 1; }
+}
+}
+
+.product-chain li:nth-child(2) { --link-index: 1; }
+.product-chain li:nth-child(3) { --link-index: 2; }
+#tamper-sequence.is-running .chain-intact {
+  animation: link-verified 230ms ease-out calc(340ms + var(--link-index, 0) * 440ms) both;
+}
+#tamper-sequence.is-running .chain-edited .chain-intact {
+  animation: link-verified 230ms ease-out 780ms both, count-hide 1ms linear 2410ms both;
+}
+#tamper-sequence.is-running .chain-crack {
+  animation: count-show 1ms linear 2410ms both;
+}
+#tamper-sequence.is-running .chain-before {
+  animation: count-hide 1ms linear 2250ms both;
+}
+#tamper-sequence.is-running .chain-after {
+  animation: tamper-edit 290ms steps(1, end) 2250ms both;
+}
+#tamper-sequence.is-running .chain-pulse {
+  animation: chain-verify 1720ms linear 160ms both;
+}
+#tamper-sequence.is-running .chain-recheck {
+  animation: chain-stop 1230ms ease-out 2700ms both;
+}
+#tamper-sequence.is-running .chain-verdict {
+  --slide-y: 10px;
+  animation: slide-in 400ms ease-out 3600ms both;
+}
+@keyframes link-verified {
+  from { stroke: var(--bright); opacity: 0.68; }
+  to { opacity: 1; }
+}
+@keyframes tamper-edit {
+  0% { opacity: 0; transform: translateX(-3px) skewX(12deg); }
+  25% { opacity: 1; transform: translateX(3px) skewX(-12deg); }
+  50% { opacity: 0.65; transform: translateX(-2px); }
+  75%, 100% { opacity: 1; transform: none; }
+}
+@keyframes chain-verify {
+  0% { opacity: 0; }
+  6%, 93% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(100%); }
+}
+@keyframes chain-stop {
+  from { opacity: 0; }
+  12%, 82% { opacity: 1; }
+  50%, 100% { transform: translateY(33.333%); }
+  to { opacity: 0; }
+}
+
+.deployment-route {
+  --from-y: 29px;
+  --to-y: 104px;
+}
+.deployment-forward {
+  --from-y: 104px;
+  --to-y: 183px;
+}
+.deployment-route.is-running .route-packet:is(.gateway-key, .mcp-request) {
+  animation: request-park 950ms linear 280ms;
+}
+.deployment-route.is-running .deployment-forward {
+  animation: request-travel 660ms linear 1230ms;
+}
+#litellm .is-running .deployment-refused {
+  animation: gateway-rebound 1290ms linear 2020ms;
+}
+#mcp .is-running .deployment-refused {
+  animation: proxy-stop 1180ms linear 2020ms;
+}
+.deployment-route.is-running .route-refusal strong {
+  animation: stamp-in 350ms ease-out 2890ms both;
+}
+@keyframes gateway-rebound {
+  0% { opacity: 0; transform: translate(21px, 29px); }
+  9% { opacity: 1; }
+  60%, 71% { opacity: 1; transform: translate(21px, 104px); }
+  92% { opacity: 1; }
+  100% { opacity: 0; transform: translate(21px, 41px); }
+}
+@keyframes proxy-stop {
+  0% { opacity: 0; transform: translate(21px, 29px); }
+  9% { opacity: 1; }
+  70%, 100% { transform: translate(21px, 104px); }
+  87% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.product-sequence.is-running .product-cue {
+  animation: operator-check 620ms ease calc(var(--step, 0) * 480ms);
+}
+@keyframes operator-check {
+  40%, 65% { border-color: var(--cyan); }
+}
+
+.product-heading.is-running {
+  animation: reveal-up 450ms ease-out both;
+}
+.product-feature:nth-child(2n) { --feature-delay: 75ms; }
+.product-feature:nth-child(4n + 3) { --feature-delay: 150ms; }
+.product-feature:nth-child(4n) { --feature-delay: 225ms; }
+.product-feature.is-running {
+  --reveal-opacity: 0.85;
+  animation: reveal-up 500ms ease-out var(--feature-delay, 0ms) both;
+}
+@keyframes reveal-in {
+  from { opacity: 0; }
+}
+@keyframes reveal-up {
+  from { opacity: var(--reveal-opacity, 0.68); transform: translateY(7px); }
+}
+
+/* Keep the guard after the timeline shorthands, including those on SVG. */
+:is(.product[data-motion-paused] .product-sequence, .product-sequence:not(.is-visible)),
+:is(.product[data-motion-paused] .product-sequence, .product-sequence:not(.is-visible)) * {
+  animation-play-state: paused !important;
+}
+@media (max-width: 430px) {
+  .deployment-route { height: 17.5rem; }
 }

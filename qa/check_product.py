@@ -9,8 +9,9 @@ from playwright.sync_api import expect, sync_playwright
 BASE = os.environ.get('X0R_QA_URL', 'https://x0r-labs.github.io/site/')
 OUT = Path(os.environ.get('QA_OUT', '/tmp/x0r-product-qa'))
 AXE = os.environ.get('AXE_PATH')
-CORE = 'https://github.com/X0R-labs/core/blob/51a120e10c8871e26504b5065c4479436a9bb7d8/'
-WIDTHS = (320, 375, 390, 430, 768, 1280)
+MOTION_SHOTS = os.environ.get('QA_MOTION_SHOTS')
+CORE = 'https://github.com/X0R-labs/core/blob/bd2e495766c0ecb77ce0d52de4090549f2e0bf2f/'
+WIDTHS = (320, 375, 390, 430, 700, 701, 768, 960, 1280)
 GEOMETRY = '''() => {
   const overflow = [...document.querySelectorAll('main *,header *,footer *')]
     .filter(e => !e.closest('svg') || e.matches('svg'))
@@ -27,6 +28,40 @@ GEOMETRY = '''() => {
     unloadedImages: [...document.images].filter(i => !i.complete || !i.naturalWidth).length,
   };
 }'''
+
+
+# Use representative names to catch missing cues, then check every registered animation.
+MOTION_GROUPS = (
+    ('#hero-sequence', '#hero-sequence', None, {
+        'draw-line', 'request-check', 'policy-scan', 'request-park', 'hero-stop',
+        'request-shake', 'denied-record', 'request-travel', 'slide-in', 'stamp-in',
+    }),
+    ('#features', '#features-title, .product-feature', None, {'reveal-up'}),
+    ('#cases-title', '#cases-title', None, {'reveal-up'}),
+    ('#story-sequence', '#story-sequence', 'Play calls', {
+        'slide-in', 'stamp-in', 'handler-run', 'draw-line', 'reveal-in',
+    }),
+    ('.product-charts', '#runs-chart, #split-chart', None, {
+        'bar-grow', 'reveal-in', 'count-hide', 'count-show', 'split-sweep', 'split-label',
+    }),
+    ('#tamper-sequence', '#tamper-sequence', 'Play tamper check', {
+        'link-verified', 'chain-verify', 'chain-stop', 'tamper-edit',
+        'count-hide', 'count-show', 'slide-in',
+    }),
+    ('.product-deployment-grid', '#litellm-sequence, #mcp-sequence', None, {
+        'draw-line', 'request-park', 'request-travel', 'gateway-rebound',
+        'proxy-stop', 'stamp-in',
+    }),
+    ('#deployment-title', '#deployment-title', None, {'reveal-up'}),
+    ('#try-title', '#try-title', None, {'reveal-up'}),
+)
+
+
+def watch_errors(page):
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
+    return errors
 
 
 def check_geometry(page, width):
@@ -47,7 +82,7 @@ def check_samples(page):
         '0 handler entries', '1 handler entry',
     ]
     expect(page.locator('#litellm .product-path')).to_contain_text('HTTP 403')
-    expect(page.locator('#mcp .product-path')).to_contain_text('Ownership rules deny calls without a token.')
+    expect(page.locator('#mcp .product-path')).to_contain_text('Caller token missing.')
 
 
 def check_width(browser, width):
@@ -55,9 +90,7 @@ def check_width(browser, width):
                                   is_mobile=width <= 430, has_touch=width <= 430,
                                   device_scale_factor=1)
     page = context.new_page()
-    errors = []
-    page.on('pageerror', lambda e: errors.append(str(e)))
-    page.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
+    errors = watch_errors(page)
     assert page.goto(BASE + 'product.html').status == 200
     check_geometry(page, width)
     check_samples(page)
@@ -114,65 +147,161 @@ def check_navigation(browser):
     page.close()
 
 
-def check_motion(browser):
-    page = browser.new_page(viewport={'width': 1280, 'height': 900})
-    page.goto(BASE + 'product.html')
-    page.wait_for_selector('.product-flow .product-sequence.is-visible.is-running')
-    story = page.locator('#story-sequence')
-    first = story.locator('li').first
-    play = page.get_by_role('button', name='Play calls')
-    play.scroll_into_view_if_needed()
-    play.click()
-    page.wait_for_function('document.querySelector("#story-sequence").classList.contains("is-visible")')
-    assert first.evaluate('e => getComputedStyle(e).animationPlayState') == 'running'
-    pause = page.get_by_role('button', name='Pause motion')
-    pause.focus()
+def scroll_to(page, selector):
+    page.locator(selector).evaluate('e => e.scrollIntoView({block:"center", behavior:"instant"})')
+
+
+def check_pause(page, state, *, include_finished=False):
+    page.wait_for_function("""([state, includeFinished]) => {
+      const animations = window.motionAnimations.filter(a => includeFinished || a.playState !== 'finished');
+      return animations.length && animations.every(a => a.playState === state &&
+        getComputedStyle(a.effect.target).animationPlayState.split(', ').every(value => value === state));
+    }""", arg=[state, include_finished], timeout=2_000)
+
+
+def wait_for_finish(page):
+    page.wait_for_function(
+        'window.motionAnimations.every(animation => animation.playState === "finished")',
+        timeout=6_000,
+    )
+
+
+def check_motion(browser, group, *, intersection_observer=True):
+    target, selectors, play_label, names = group
+    page = browser.new_page(viewport={'width': 1280, 'height': 900}, reduced_motion='no-preference')
+    errors = watch_errors(page)
+    if not intersection_observer:
+        page.add_init_script('delete window.IntersectionObserver')
+    assert page.goto(BASE + 'product.html').status == 200
+    if target != '#hero-sequence':
+        scroll_to(page, target)
+    if play_label:
+        page.get_by_role('button', name=play_label).click()
+    page.wait_for_function("""selector => {
+      const sequences = [...document.querySelectorAll(selector)];
+      return sequences.length && sequences.every(e => e.matches('.is-visible.is-running'));
+    }""", arg=selectors, timeout=2_000)
+    animations = page.evaluate("""selector => {
+      window.motionAnimations = [...document.querySelectorAll(selector)]
+        .flatMap(e => e.getAnimations({subtree: true}));
+      return window.motionAnimations.map(a => [a.animationName, a.effect.getComputedTiming().endTime]);
+    }""", selectors)
+    assert names <= {name for name, _ in animations}, animations
+    assert all(0 < end <= 6_000 for _, end in animations), animations
+    check_pause(page, 'running')
+
+    # Exercise the keyboard control without moving the diagrams out of view.
+    page.locator('#motion-toggle').focus()
     page.keyboard.press('Enter')
     expect(page.get_by_role('button', name='Resume motion')).to_be_focused()
-    assert first.evaluate('e => getComputedStyle(e).animationPlayState') == 'paused'
+    check_pause(page, 'paused')
+    elapsed = page.evaluate('window.motionAnimations.map(a => a.currentTime)')
+    page.evaluate('() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
+    assert page.evaluate('window.motionAnimations.map(a => a.currentTime)') == elapsed
     page.keyboard.press('Enter')
-    assert first.evaluate('e => getComputedStyle(e).animationPlayState') == 'running'
+    check_pause(page, 'running')
 
-    # Exercise the visibilitychange listener without relying on an OS tab switch.
-    page.evaluate('''Object.defineProperty(document, 'hidden', {configurable:true,value:true});
-      document.dispatchEvent(new Event('visibilitychange'));''')
-    assert first.evaluate('e => getComputedStyle(e).animationPlayState') == 'paused'
-    page.evaluate('''delete document.hidden;
-      document.dispatchEvent(new Event('visibilitychange'));''')
-    assert first.evaluate('e => getComputedStyle(e).animationPlayState') == 'running'
+    # Dispatch the same event as a tab switch, without relying on OS focus.
+    if target in ('#hero-sequence', '#story-sequence'):
+        page.evaluate("""Object.defineProperty(document, 'hidden', {configurable:true,value:true});
+          document.dispatchEvent(new Event('visibilitychange'));""")
+        check_pause(page, 'paused')
+        page.evaluate("delete document.hidden; document.dispatchEvent(new Event('visibilitychange'))")
+        check_pause(page, 'running')
+        offscreen = 'document.body.scrollHeight' if target == '#hero-sequence' else '0'
+        page.evaluate(f'scrollTo({{top:{offscreen},behavior:"instant"}})')
+        check_pause(page, 'paused')
+        scroll_to(page, target)
+        check_pause(page, 'running')
 
-    page.evaluate('scrollTo({top:0,behavior:"instant"})')
-    page.wait_for_function('!document.querySelector("#story-sequence").classList.contains("is-visible")')
-    assert first.evaluate('e => getComputedStyle(e).animationPlayState') == 'paused'
-    page.get_by_role('button', name='Replay calls').click()
-    page.wait_for_function('''() => {
-      const cue = document.querySelector('#story-sequence .product-cue:last-child');
-      return cue.getAnimations().length === 0 && cue.closest('.is-running');
-    }''')
-    assert first.evaluate('e => getComputedStyle(e).animationIterationCount') == '1'
-    tamper = page.get_by_role('button', name='Play tamper check')
-    tamper.click()
-    expect(page.get_by_role('button', name='Replay tamper check')).to_be_visible()
-    assert page.locator('.chain-edited').evaluate('e => getComputedStyle(e).animationName') == 'product-cue, product-edit'
-    page.emulate_media(reduced_motion='reduce')
-    assert page.locator('#motion-toggle').is_hidden()
-    assert tamper.is_hidden()
-    assert page.locator('.product-cue').evaluate_all('es => es.every(e => getComputedStyle(e).animationName === "none")')
-    check_samples(page)
+    wait_for_finish(page)
+    if play_label:
+        replay = page.get_by_role('button', name=play_label.replace('Play', 'Replay', 1))
+        replay.click()
+        check_pause(page, 'running', include_finished=True)
+        # Replay rewinds the same timeline, including both passes of the tamper pulse.
+        assert page.evaluate('window.motionAnimations.every(a => a.currentTime < 600)')
+        wait_for_finish(page)
+    assert not errors, errors
     page.close()
+    print(f'PASS motion {target}: finite playback and pause', flush=True)
+
+
+def check_final_visuals(page):
+    for selector in ('.route-seal', '.story-verdict', '.chart-final', '.chain-after',
+                     '.chain-crack', '.chain-verdict', '.route-refusal strong',
+                     '.product-heading', '.product-feature'):
+        assert page.locator(selector).evaluate_all(
+            'elements => elements.length && elements.every(e => getComputedStyle(e).opacity === "1")'
+        ), selector
+    for selector in ('.route-packet', '.chart-initial', '.chart-middle', '.chain-before', '.chain-track i'):
+        assert page.locator(selector).evaluate_all(
+            'elements => elements.length && elements.every(e => getComputedStyle(e).opacity === "0")'
+        ), selector
+    assert page.locator('.chart-final').all_text_contents() == ['1', '1', '2', '2']
+    assert page.locator('.chart-bar').evaluate_all(
+        'elements => elements.every(e => getComputedStyle(e).transform === "none")'
+    )
+    assert page.evaluate('document.getAnimations().length === 0')
+
+
+def check_preference_change(browser):
+    page = browser.new_page(viewport={'width': 1280, 'height': 900}, reduced_motion='no-preference')
+    errors = watch_errors(page)
+    assert page.goto(BASE + 'product.html').status == 200
+    running = page.locator('#hero-sequence.is-running')
+    expect(running).to_be_visible()
+    page.emulate_media(reduced_motion='reduce')
+    expect(page.locator('#motion-toggle')).to_be_hidden()
+    expect(running).to_have_count(0)
+    check_final_visuals(page)
+    page.emulate_media(reduced_motion='no-preference')
+    expect(page.locator('#motion-toggle')).to_be_visible()
+    expect(running).to_be_visible()
+    assert not errors, errors
+    page.close()
+
+
+def capture_motion(browser, folder):
+    folder.mkdir(parents=True, exist_ok=True)
+    for width in (1280, 390):
+        page = browser.new_page(viewport={'width': width, 'height': 900},
+                                device_scale_factor=1, reduced_motion='no-preference')
+        page.goto(BASE + 'product.html')
+        for target, label, frame, play in (
+            ('#hero-sequence', 'hero-split', 2290, None),
+            ('#tamper-sequence', 'tamper-recheck', 3570, 'Play tamper check'),
+        ):
+            scroll_to(page, target)
+            if play:
+                page.get_by_role('button', name=play).click()
+            page.wait_for_function(
+                'selector => document.querySelector(selector).matches(".is-visible.is-running")',
+                arg=target,
+            )
+            page.locator(target).evaluate("""(sequence, frame) => {
+              sequence.getAnimations({subtree: true}).forEach(animation => {
+                animation.pause();
+                animation.currentTime = frame;
+              });
+            }""", frame)
+            page.screenshot(path=folder / f'{label}-{width}.png')
+        page.close()
 
 
 def check_fallback(browser, **options):
     page = browser.new_page(viewport={'width': 320, 'height': 900}, **options)
-    page.goto(BASE + 'product.html')
+    errors = watch_errors(page)
+    assert page.goto(BASE + 'product.html').status == 200
     check_geometry(page, 320)
     check_samples(page)
-    assert page.locator('#motion-toggle').is_hidden()
+    expect(page.locator('#motion-toggle')).to_be_hidden()
     assert page.locator('[data-replay-label]:visible').count() == 0
-    assert page.locator('.product-cue').evaluate_all('es => es.every(e => getComputedStyle(e).animationName === "none")')
+    check_final_visuals(page)
     expect(page.get_by_role('link', name='Story demo guide')).to_be_visible()
     if options.get('java_script_enabled') is False:
         expect(page.locator('.product-noscript')).to_be_visible()
+    assert not errors, errors
     page.close()
 
 
@@ -182,9 +311,14 @@ def main():
         browser = playwright.chromium.launch()
         reports = [check_width(browser, width) for width in WIDTHS]
         check_navigation(browser)
-        check_motion(browser)
+        for group in MOTION_GROUPS:
+            check_motion(browser, group)
+        check_motion(browser, MOTION_GROUPS[0], intersection_observer=False)
+        check_preference_change(browser)
         check_fallback(browser, java_script_enabled=False)
         check_fallback(browser, reduced_motion='reduce')
+        if MOTION_SHOTS:
+            capture_motion(browser, Path(MOTION_SHOTS))
         browser.close()
     (OUT / 'product-results.json').write_text(json.dumps({
         'responsive': reports, 'navigation': 'passed', 'motion': 'passed',
