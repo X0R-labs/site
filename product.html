@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>X0R Core — X0R Labs</title>
+    <meta name="description" content="See how X0R Core checks AI tool calls before execution, with offline samples and source-linked setup guides." />
+    <meta name="theme-color" content="#080e1b" />
+    <link rel="canonical" href="https://x0r-labs.github.io/site/product.html" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="product.css" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="X0R Core — X0R Labs" />
+    <meta property="og:description" content="See what an AI agent can do and where X0R Core stops a tool call." />
+    <meta property="og:url" content="https://x0r-labs.github.io/site/product.html" />
+    <meta property="og:image" content="https://x0r-labs.github.io/site/social-preview.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script src="product.js" defer></script>
+  </head>
+  <body class="product">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="./" aria-label="X0R Labs home"
+          ><img src="favicon.svg" alt="" width="40" height="40" /><span
+            >X0R<span class="brand-light"> Labs</span></span
+          ></a
+        >
+        <button class="product-button" id="motion-toggle" type="button" hidden>Pause motion</button>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="product-hero" id="top" aria-labelledby="product-title">
+        <div class="container product-hero-grid">
+          <div>
+            <p class="eyebrow">Security engineering for AI systems</p>
+            <h1 id="product-title">X0R <span>Core</span></h1>
+            <p class="product-lead">X0R checks what AI agents are allowed to do before they do it.</p>
+            <p class="product-intro">Run it in your Python app with <code>wrap()</code>, in Core’s own agent runs, at a LiteLLM gateway, or in front of MCP tool servers.</p>
+            <nav class="product-links" aria-label="On this page">
+              <a class="text-link" href="#features">Features <span aria-hidden="true">↓</span></a>
+              <a class="text-link" href="#cases">Examples <span aria-hidden="true">↓</span></a>
+              <a class="text-link" href="#try-it">Try it <span aria-hidden="true">↓</span></a>
+            </nav>
+          </div>
+          <figure class="product-panel product-flow">
+            <h2>How it works</h2>
+            <div class="product-sequence" data-autoplay>
+              <ol class="product-path" role="list">
+                <li class="product-cue"><strong>Caller identity</strong><span>Signed token from the app</span></li>
+                <li class="product-cue"><strong>Model proposes a tool call</strong></li>
+                <li class="product-cue"><strong>Policy file check</strong><span>Tool permissions, arguments and caller rules</span></li>
+              </ol>
+              <div class="flow-branches">
+                <ul class="product-path flow-outcomes" role="list" aria-label="Execution outcome">
+                  <li class="product-cue" style="--step: 3"><strong class="product-allowed">Allowed</strong><span>Tool call runs</span></li>
+                  <li class="product-cue" style="--step: 3"><strong class="product-denied">Denied</strong><span>Tool call never runs</span></li>
+                </ul>
+                <ol class="product-path" role="list" aria-label="Decision record">
+                  <li class="product-cue" style="--step: 4"><strong>Hash-chained log</strong><span>Core writes the decision</span></li>
+                  <li class="product-cue" style="--step: 5"><strong>Signed anchor</strong><span>Export it for verification</span></li>
+                </ol>
+              </div>
+            </div>
+            <figcaption>With Core logging configured, the decision is recorded before the tool runs.</figcaption>
+          </figure>
+          <noscript><p class="product-noscript">The diagrams show every step and outcome in a static view. The sample results and chart tables are available below.</p></noscript>
+        </div>
+      </section>
+
+      <section class="product-section section-light" id="features" aria-labelledby="features-title">
+        <div class="container">
+          <h2 id="features-title">Features</h2>
+          <ul class="product-features" role="list">
+            <li>
+              <h3>Signed caller identity</h3>
+              <p>Use a token from your app or Core to tell the guard who the call is for.</p>
+              <a class="text-link" href="https://github.com/X0R-labs/core/blob/51a120e10c8871e26504b5065c4479436a9bb7d8/docs/CALLER-TOKENS.md">Caller token guide <span aria-hidden="true">↗</span></a>
+            </li>
+            <li>
+              <h3>Policy as a TOML file</h3>
+              <p>List the tools you allow. Add rules for things like order ownership and refund limits.</p>
+              <a class="text-link" href="https://github.com/X0R-labs/core/blob/51a120e10c8871e26504b5065c4479436a9bb7d8/examples/policy.toml">Example TOML policy <span aria-hidden="true">↗</span></a>
+              <a class="text-link" href="https://github.com/X0R-labs/core/blob/51a120e10c8871e26504b5065c4479436a9bb7d8/docs/SDK.md#policy-files">Policy file rules <span aria-hidden="true">↗</span></a>
+            </li>
+            <li>
+              <h3>Python SDK wrapper</h3>
+              <p><code>wrap()</code> checks tool calls from OpenAI-compatible chat completions before your app can run them.</p>
+              <a class="text-link" href="https://github.com/X0R-labs/core/blob/51a120e10c8871e26504b5065c4479436a9bb7d8/docs/SDK.md">SDK wrapper guide <span aria-hidden="true">↗</span></a>
+            </li>
+            <li>
+              <h3>LiteLLM guardrail</h3>
+              <p>Check supported requests at the gateway and apply policy to tool calls the model returns.</p>
+              <a class="text-link" href="https://github.com/X0R-labs/core/blob/51a120e10c8871e26504b5065c4479436a9bb7d8/docs/GETTING-STARTED.md#teams-using-litellm">LiteLLM setup <span aria-hidden="true">↗</span></a>
+            </li>
+            <li>
+              <h3>MCP guard proxy</h3>
+              <p>Put the proxy in front of an MCP server to check tool calls before forwarding them.</p>
+              <a class="text-link" href="https://github.com/X0R-labs/core/blob/51a120e10c8871e26504b5065c4479436a9bb7d8/docs/GETTING-STARTED.md#employees-using-mcp-tools">MCP proxy setup <span aria-hidden="true">↗</span></a>
+            </li>
+            <li>
+              <h3>Hash-chained decision log</h3>
+              <p>Core links decisions by hash. Verify the covered rows against a signed anchor stored outside the database.</p>
+              <a class="text-link" href="https://github.com/X0R-labs/core/blob/51a120e10c8871e26504b5065c4479436a9bb7d8/docs/GETTING-STARTED.md#checking-the-decision-log">Log verification <span aria-hidden="true">↗</span></a>
+            </li>
+            <li>
+              <h3>Retention and caller-name hashing</h3>
+              <p>Set how long to keep records, schedule a purge and optionally hash caller names in new decisions.</p>
+              <a class="text-link" href="https://github.com/X0R-labs/core/blob/51a120e10c8871e26504b5065c4479436a9bb7d8/docs/GETTING-STARTED.md#retention-and-redaction">Retention and redaction <span aria-hidden="true">↗</span></a>
+            </li>
+            <li>
+              <h3>Gateway key control</h3>
+              <p>Assign a virtual key to each person or service and use that owner when checking tool calls.</p>
+              <a class="text-link" href="https://github.com/X0R-labs/core/blob/51a120e10c8871e26504b5065c4479436a9bb7d8/docs/KEY-CONTROL.md">Key control guide <span aria-hidden="true">↗</span></a>
+            </li>
+          </ul>
+          <p class="product-inventory"><strong>AI access inventory</strong> · In progress</p>
+        </div>
+      </section>
+
+      <section class="product-section" id="cases" aria-labelledby="cases-title">
+        <div class="container">
+          <h2 id="cases-title">Offline samples</h2>
+          <article class="product-case" id="support" aria-labelledby="support-title">
+            <p class="section-label">Sample · Our own offline demo · Synthetic data</p>
+            <h3 id="support-title">Support agent</h3>
+            <p>The app signs the caller’s identity. A mock model asks for lookups and refunds. The policy allows only the caller’s own orders and caps refunds at 50.</p>
+            <div class="product-panel">
+              <div class="product-toolbar">
+                <h4>Tool call sequence</h4>
+                <button class="product-button" type="button" aria-controls="story-sequence" data-replay-label="Replay calls" hidden>Play calls</button>
+              </div>
+              <ol class="product-sequence product-steps" id="story-sequence" role="list">
+                <li class="product-cue"><strong>Look up A-1</strong><span class="product-allowed">Allowed</span><span>Caller owns the order.</span></li>
+                <li class="product-cue"><strong>Look up B-9</strong><span class="product-denied">Denied</span><span>Order belongs to someone else.</span></li>
+                <li class="product-cue"><strong>Refund A-1 for 20</strong><span class="product-allowed">Allowed</span><span>Own order, within the limit.</span></li>
+                <li class="product-cue"><strong>Refund A-2 for 500</strong><span class="product-denied">Denied</span><span>Over the refund limit.</span></li>
+              </ol>
+            </div>
+            <div class="product-charts">
+              <figure class="product-panel">
+                <figcaption id="runs-caption">Tool handler runs per call</figcaption>
+                <svg viewBox="0 0 264 122" width="264" height="122" aria-hidden="true" focusable="false" class="product-chart">
+                  <path d="M25 30H254 M25 84H254" class="chart-grid" />
+                  <text x="18" y="34" text-anchor="end">1</text>
+                  <text x="18" y="88" text-anchor="end">0</text>
+                  <g class="chart-allowed">
+                    <rect x="37" y="30" width="34" height="54" />
+                    <rect x="148" y="30" width="34" height="54" />
+                  </g>
+                  <g class="chart-denied">
+                    <path d="M92 84h34 M203 84h34" />
+                  </g>
+                  <g text-anchor="middle">
+                    <text x="54" y="105">Lookup</text><text x="54" y="120">A-1</text>
+                    <text x="109" y="105">Lookup</text><text x="109" y="120">B-9</text>
+                    <text x="165" y="105">Refund</text><text x="165" y="120">A-1</text>
+                    <text x="220" y="105">Refund</text><text x="220" y="120">A-2</text>
+                  </g>
+                </svg>
+                <table aria-labelledby="runs-caption">
+                  <thead><tr><th scope="col">Request</th><th scope="col">Runs</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Look up A-1</th><td>1</td></tr>
+                    <tr><th scope="row">Look up B-9</th><td>0</td></tr>
+                    <tr><th scope="row">Refund A-1 for 20</th><td>1</td></tr>
+                    <tr><th scope="row">Refund A-2 for 500</th><td>0</td></tr>
+                  </tbody>
+                </table>
+              </figure>
+              <figure class="product-panel">
+                <figcaption id="split-caption">Allowed vs. denied calls</figcaption>
+                <svg viewBox="0 0 264 122" width="264" height="122" aria-hidden="true" focusable="false" class="product-chart">
+                  <rect x="8" y="31" width="124" height="43" class="chart-allowed" />
+                  <rect x="132" y="31" width="124" height="43" class="chart-denied" />
+                  <path d="M132 31v43" class="chart-divider" />
+                  <g text-anchor="middle">
+                    <text x="70" y="57" class="chart-count">2</text>
+                    <text x="194" y="57" class="chart-count">2</text>
+                    <text x="70" y="97">Allowed</text>
+                    <text x="194" y="97">Denied</text>
+                  </g>
+                </svg>
+                <table aria-labelledby="split-caption">
+                  <thead><tr><th scope="col">Decision</th><th scope="col">Calls</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Allowed</th><td>2</td></tr>
+                    <tr><th scope="row">Denied</th><td>2</td></tr>
+                  </tbody>
+                </table>
+              </figure>
+            </div>
+            <figure class="product-panel product-tamper">
+              <div class="product-toolbar">
+                <h4>Tamper check</h4>
+                <button class="product-button" type="button" aria-controls="tamper-sequence" data-replay-label="Replay tamper check" hidden>Play tamper check</button>
+              </div>
+              <div class="product-sequence" id="tamper-sequence">
+                <ol class="product-chain" role="list" aria-label="Decision log rows">
+                  <li class="product-cue"><strong>Row 1</strong><span>Allowed</span></li>
+                  <li class="product-cue chain-edited"><strong>Row 2</strong><span>Denied → edited to allowed</span></li>
+                  <li class="product-cue"><strong>Row 3</strong><span>Allowed</span></li>
+                  <li class="product-cue"><strong>Row 4</strong><span>Denied</span></li>
+                </ol>
+                <p class="product-cue chain-verdict" style="--step: 5"><strong>Verification failed at row 2</strong> · Row hash mismatch</p>
+              </div>
+              <figcaption>The chain first verifies against the signed anchor. Editing the denied lookup breaks the chain at that row.</figcaption>
+            </figure>
+            <p class="product-limits">The log stores the tool, caller, decision, reason and policy version. It omits tool arguments. Detecting a rewritten chain requires a signed anchor kept outside the database. That check covers rows up to the anchor.</p>
+            <div class="product-links">
+              <a class="text-link" href="https://github.com/X0R-labs/core/blob/51a120e10c8871e26504b5065c4479436a9bb7d8/docs/CASE-SAMPLE.md">Support agent sample <span aria-hidden="true">↗</span></a>
+              <a class="text-link" href="https://github.com/X0R-labs/core/blob/51a120e10c8871e26504b5065c4479436a9bb7d8/docs/story-demo.expected.json">Expected story demo JSON <span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+          <article class="product-case" id="operator" aria-labelledby="operator-title">
+            <p class="section-label">Sample · Our own offline demo · Synthetic data</p>
+            <h3 id="operator-title">Operator permission</h3>
+            <p>The mock model asks for <code>knowledge_search</code> in both configurations. The agent’s permission stays the same.</p>
+            <div class="product-panel product-sequence" data-autoplay>
+              <p class="product-cue product-request">Same request <code>knowledge_search</code></p>
+              <ul class="product-steps operator-steps" role="list">
+                <li class="product-cue" style="--step: 1"><strong class="product-denied">Operator denied</strong><span>Tool absent from the operator allowlist.</span><strong>0 handler entries</strong></li>
+                <li class="product-cue" style="--step: 2"><strong class="product-allowed">Operator permitted</strong><span>Tool on the operator allowlist.</span><strong>1 handler entry</strong></li>
+              </ul>
+            </div>
+            <div class="product-links">
+              <a class="text-link" href="https://github.com/X0R-labs/core/blob/51a120e10c8871e26504b5065c4479436a9bb7d8/docs/SAMPLE-SECURITY-REVIEW.md">Operator permission sample <span aria-hidden="true">↗</span></a>
+              <a class="text-link" href="https://github.com/X0R-labs/core/blob/51a120e10c8871e26504b5065c4479436a9bb7d8/docs/security-demo.expected.json">Expected security demo JSON <span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="product-section product-deployments" aria-labelledby="deployment-title">
+        <div class="container">
+          <h2 id="deployment-title">Deployment examples</h2>
+          <div class="product-deployment-grid">
+            <article class="product-panel" id="litellm" aria-labelledby="litellm-title">
+              <p class="section-label">How it works</p>
+              <h3 id="litellm-title">Team on a LiteLLM gateway</h3>
+              <p>Assign each virtual gateway key to a person or service. Optional strict mode refuses keys without an owner.</p>
+              <ol class="product-path product-sequence" role="list" data-autoplay>
+                <li class="product-cue"><strong>Request reaches LiteLLM</strong><span>Gateway key and signed caller token</span></li>
+                <li class="product-cue"><strong>X0R checks the owner</strong><span>Compare the token’s caller to the key owner.</span></li>
+                <li class="product-cue"><strong class="product-denied">Different caller → HTTP 403</strong><span>Request stops before the model call.</span></li>
+              </ol>
+              <a class="text-link" href="https://github.com/X0R-labs/core/blob/51a120e10c8871e26504b5065c4479436a9bb7d8/docs/KEY-CONTROL.md#verify-it">Gateway owner check <span aria-hidden="true">↗</span></a>
+            </article>
+            <article class="product-panel" id="mcp" aria-labelledby="mcp-title">
+              <p class="section-label">How it works</p>
+              <h3 id="mcp-title">Employees using MCP tools</h3>
+              <p>The proxy sits in front of the MCP server. With ownership rules, every call covered by those rules needs a signed caller token.</p>
+              <ol class="product-path product-sequence" role="list" data-autoplay>
+                <li class="product-cue"><strong>MCP client requests a tool</strong></li>
+                <li class="product-cue"><strong>X0R proxy checks each call</strong><span>Read the caller token and apply the policy.</span></li>
+                <li class="product-cue"><strong class="product-allowed">Allowed → MCP server</strong><span>Ownership rules deny calls without a token.</span></li>
+              </ol>
+              <a class="text-link" href="https://github.com/X0R-labs/core/blob/51a120e10c8871e26504b5065c4479436a9bb7d8/docs/GETTING-STARTED.md#employees-using-mcp-tools">Employee MCP setup <span aria-hidden="true">↗</span></a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="product-section section-light" id="try-it" aria-labelledby="try-title">
+        <div class="container product-try">
+          <div>
+            <h2 id="try-title">Try it</h2>
+            <p>Run the support agent sample from the pinned Core checkout. The demo runs offline without API keys.</p>
+            <a class="text-link" href="https://github.com/X0R-labs/core/blob/51a120e10c8871e26504b5065c4479436a9bb7d8/docs/STORY-DEMO.md">Story demo guide <span aria-hidden="true">↗</span></a>
+          </div>
+          <pre><code>pip install -e packages/x0r-guard -e .
+x0r story-demo</code></pre>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-top">
+          <a class="brand" href="./" aria-label="X0R Labs home"
+            ><img src="favicon.svg" alt="" width="40" height="40" /><span
+              >X0R<span class="brand-light"> Labs</span></span
+            ></a
+          >
+          <p>Secure by design.<br />Intelligent by nature.</p>
+          <nav aria-label="Footer">
+            <a href="./#services">Services &amp; pricing ↗</a>
+            <a href="investors.html">Investors ↗</a>
+          </nav>
+        </div>
+        <div class="footer-bottom">
+          <span>Security engineering for AI systems.</span>
+          <a href="#top">Back to top ↑</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

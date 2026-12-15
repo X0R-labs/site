@@ -1,0 +1,430 @@
+/* Product diagrams use the site's palette and keep every outcome in HTML. */
+.product {
+  --product-panel: #0d1829;
+  --product-node: #121f34;
+  --product-muted: #b5c3db;
+  --product-denied: #ffb7ac;
+  overflow-wrap: anywhere;
+}
+.product .header-inner {
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+.product [hidden] {
+  display: none;
+}
+.product-hero {
+  padding: clamp(42px, 7vw, 92px) 0;
+  background: radial-gradient(ellipse at 75% 12%, #17274c, transparent 64%);
+}
+.product-hero-grid,
+.product-deployment-grid,
+.product-try,
+.product-charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.product-hero-grid {
+  grid-template-columns: 1.1fr 1fr;
+  align-items: center;
+  gap: 36px clamp(32px, 7vw, 100px);
+}
+.product-hero h1 {
+  margin-top: 20px;
+  font-size: clamp(3.5rem, 8.6vw, 7.1rem);
+  font-weight: 600;
+  letter-spacing: -0.065em;
+}
+.product-hero h1 span {
+  color: var(--bright);
+}
+.product-lead {
+  margin-top: 20px;
+  max-width: 23ch;
+  font-size: clamp(1.35rem, 3.2vw, 2.25rem);
+  line-height: 1.22;
+  letter-spacing: -0.035em;
+}
+.product-intro,
+.product-case > p:not(.section-label),
+.product-deployment-grid article > p:not(.section-label) {
+  color: var(--product-muted);
+  margin-top: 12px;
+}
+.product-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 24px;
+  margin-top: 16px;
+}
+.product .text-link {
+  min-height: 44px;
+}
+.product-panel {
+  padding: clamp(14px, 2.6vw, 28px);
+  background: var(--product-panel);
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+.product-flow h2 {
+  margin-bottom: 18px;
+  font-size: 1.45rem;
+  letter-spacing: -0.025em;
+}
+.product-path,
+.product-steps,
+.product-chain,
+.product-features {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.product-path,
+.product-steps,
+.product-chain {
+  display: grid;
+  gap: 14px;
+}
+.product-path li,
+.product-steps li,
+.product-chain li,
+.product-request,
+.chain-verdict {
+  position: relative;
+  padding: 10px 12px;
+  border: 1px solid #546b91;
+  background: var(--product-node);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+.product-path span,
+.product-steps span,
+.product-chain span {
+  display: block;
+  color: var(--product-muted);
+  font-size: 0.84rem;
+}
+.product-path li + li::before,
+.flow-branches .product-path li:first-child::before {
+  content: "";
+  position: absolute;
+  bottom: calc(100% + 1px);
+  left: 50%;
+  height: 14px;
+  border-left: 1px solid var(--bright);
+}
+.flow-branches {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 28px;
+  gap: 10px;
+}
+.flow-branches::before,
+.flow-branches::after {
+  content: "";
+  position: absolute;
+  bottom: calc(100% + 14px);
+  height: 14px;
+}
+.flow-branches::before {
+  left: 50%;
+  border-left: 1px solid var(--bright);
+}
+.flow-branches::after {
+  left: calc(25% - 2.5px);
+  right: calc(25% - 2.5px);
+  border-bottom: 1px solid var(--bright);
+}
+.flow-outcomes {
+  align-content: start;
+  gap: 4px;
+}
+.flow-outcomes li + li::before {
+  content: none;
+}
+.product-cue:nth-child(2) { --step: 1; }
+.product-cue:nth-child(3) { --step: 2; }
+.product-cue:nth-child(4) { --step: 3; }
+.product .product-allowed {
+  color: var(--cyan);
+}
+.product .product-denied,
+.chain-verdict strong {
+  color: var(--product-denied);
+}
+.product figcaption,
+.product-noscript {
+  color: var(--product-muted);
+  font-size: 0.82rem;
+}
+.product-flow figcaption,
+.product-tamper figcaption {
+  margin-top: 12px;
+}
+.product-noscript {
+  grid-column: 1 / -1;
+}
+.product-section {
+  padding: clamp(48px, 7vw, 90px) 0;
+}
+.product-features {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 24px;
+  margin-top: 32px;
+}
+.product-features li {
+  padding: 18px 0;
+  border-top: 1px solid #a8b4ca;
+}
+.product-features p,
+.product-try p {
+  color: #3d4a62;
+  margin-top: 8px;
+}
+.product-features .text-link,
+.product-try .text-link {
+  color: #2945a7;
+}
+.product-inventory {
+  margin-top: 16px;
+  color: #3d4a62;
+}
+.product-case {
+  border-top: 1px solid var(--line);
+  margin-top: 32px;
+  padding-top: 24px;
+}
+.product-case h3 {
+  font-size: clamp(1.8rem, 4vw, 2.75rem);
+}
+.product .section-label {
+  margin-bottom: 8px;
+}
+.product-case > .product-panel,
+.product-case > .product-charts,
+.product-deployment-grid {
+  margin-top: 24px;
+}
+.product-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.product-toolbar h4 {
+  font-size: 1.1rem;
+  margin: 0;
+}
+.product-button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #637ba5;
+  background: var(--product-node);
+  color: #f6f7fb;
+  font-size: 0.83rem;
+  font-weight: 600;
+}
+.product-button:hover {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+.product-steps,
+.product-chain {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.product-steps li > :first-child,
+.product-chain li strong {
+  display: block;
+  margin-bottom: 4px;
+}
+.product-steps li span + span,
+.operator-steps li span + strong {
+  display: block;
+  margin-top: 6px;
+}
+.product-charts figcaption {
+  color: inherit;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.product-chart {
+  width: min(100%, 390px);
+  height: auto;
+  margin: 10px auto 12px;
+  color: #dce5f6;
+  font-size: 12px;
+}
+.product-chart text {
+  fill: currentColor;
+}
+.chart-grid {
+  stroke: #61759d;
+  fill: none;
+}
+.chart-allowed {
+  fill: var(--cyan);
+}
+.chart-denied {
+  fill: var(--product-denied);
+}
+.chart-denied path {
+  stroke: var(--product-denied);
+  stroke-width: 2px;
+}
+.chart-divider {
+  stroke: var(--product-panel);
+  stroke-width: 2px;
+}
+.product-chart .chart-count {
+  fill: var(--ink);
+  font-weight: 700;
+  font-size: 16px;
+}
+.product-charts table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  text-align: left;
+}
+.product-charts th,
+.product-charts td {
+  border-top: 1px solid #344865;
+  padding: 6px 4px;
+}
+.product-charts tbody th {
+  font-weight: 400;
+}
+.product-charts tr > :last-child {
+  width: 25%;
+  text-align: right;
+}
+.product-chain li + li::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 1px);
+  width: 14px;
+  border: 0 solid var(--bright);
+  border-top-width: 2px;
+}
+.product-chain li.chain-edited::before {
+  border-color: var(--product-denied);
+  border-top-style: dashed;
+}
+.chain-edited span {
+  color: var(--product-denied);
+}
+.chain-verdict {
+  margin-top: 14px;
+}
+.product-request {
+  max-width: none;
+  margin-bottom: 12px;
+}
+.product-request code {
+  margin-inline-start: 10px;
+}
+.operator-steps {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.product-deployments {
+  background: #101b2d;
+}
+.product-deployment-grid .product-path {
+  margin: 18px 0 8px;
+}
+.product-try {
+  align-items: center;
+}
+.product-try pre {
+  margin: 0;
+  padding: 18px;
+  background: var(--product-panel);
+  color: #f6f7fb;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.9rem;
+}
+
+/* One finite pass. The CSS clock stops for global, viewport and tab pauses. */
+.product-sequence.is-running .product-cue {
+  animation: product-cue 620ms ease calc(var(--step, 0) * 480ms) 1;
+}
+.product-sequence.is-running .chain-edited {
+  animation: product-cue 620ms ease 480ms 1, product-edit 620ms ease 1920ms 1;
+}
+.product-sequence.is-running .chain-edited::before {
+  animation: product-break 1920ms linear 1;
+}
+@keyframes product-cue {
+  40%, 65% {
+    border-color: var(--cyan);
+    box-shadow: inset 0 0 0 1px var(--cyan);
+  }
+}
+@keyframes product-edit {
+  40%, 65% {
+    border-color: var(--product-denied);
+    box-shadow: inset 0 0 0 1px var(--product-denied);
+  }
+}
+@keyframes product-break {
+  from, to {
+    border-color: var(--bright);
+    border-style: solid;
+  }
+}
+.product[data-motion-paused] .product-cue,
+.product[data-motion-paused] .product-cue::before,
+.product-sequence:not(.is-visible) .product-cue,
+.product-sequence:not(.is-visible) .product-cue::before {
+  animation-play-state: paused;
+}
+
+@media (max-width: 960px) {
+  .product-features {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .product-hero-grid,
+  .product-deployment-grid,
+  .product-try,
+  .product-charts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .product-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .product-chain {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .product-chain li + li::before {
+    top: auto;
+    bottom: calc(100% + 1px);
+    left: 50%;
+    right: auto;
+    width: auto;
+    height: 14px;
+    border-top-width: 0;
+    border-left-width: 2px;
+  }
+  .product-chain li.chain-edited::before {
+    border-left-style: dashed;
+  }
+}
+@media (max-width: 430px) {
+  .product-features,
+  .product-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .product-links {
+    column-gap: 18px;
+  }
+}

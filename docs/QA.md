@@ -99,3 +99,23 @@ one-time entrance; all motion respects the reduced-motion and pause guards.
 
 PR #4 initially deployed successfully with live six-width checks. This refinement
 is delivered through PR #5; its final CI/Pages/live results are recorded in that PR.
+
+## X0R Core product page
+
+Both offline Core commands reproduced their expected JSON from a clean export
+of the pinned commit. The chart counts, tampered row, and operator outcomes
+match that output. All 15 Core links and their fragments were checked against
+the pinned files, and the existing pinned links were preserved.
+
+Local Brave checks covered 320, 375, 390, 430, 768 and 1280px. The page had no
+document or element overflow, missing local anchors, unloaded logo or script
+errors in those checks. The local preview also covered navigation into the
+product page, keyboard skip focus, play/replay, finite playback, global pause,
+offscreen pause, simulated hidden-tab pause, no JavaScript, and reduced motion.
+The chart tables appeared in the browser’s accessibility tree. Contrast spot
+checks covered text, chart labels and controls.
+
+The sandbox blocked the local HTTP server, and the documented Playwright build
+could not be installed locally. The full [product QA script](../qa/check_product.py)
+and axe checks are wired into CI. HTTP asset checks, CI, physical Safari, and a
+screen-reader audit remain unverified.

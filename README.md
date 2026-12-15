@@ -30,6 +30,14 @@ navigation, FAQs, contact and source links remain usable, the illustration is
 static, and both outcomes are explained in a noscript fallback. No visitor data
 is collected or stored.
 
+The [X0R Core product page](product.html) describes the guard and its deployment
+options. It links the offline samples to the pinned Core sources and provides
+inline SVG charts with readable data tables. Diagram highlights play once in
+view, and visitors can play or replay the support calls and tamper check. A
+page-wide pause controls every sequence. Motion also pauses offscreen and when
+the tab is hidden. Reduced motion and no JavaScript both leave the diagrams,
+case outcomes, charts and source links readable.
+
 Public copy must keep experimental/mock evidence separate from client work and
 production assurances. Keep pending commercial decisions and private GTM
 material out of this repository. Use the verified LinkedIn contact route.
@@ -43,6 +51,8 @@ python3 -m venv /tmp/x0r-site-qa-venv
 /tmp/x0r-site-qa-venv/bin/python -m pip install playwright==1.64.1
 PLAYWRIGHT_BROWSERS_PATH=/tmp/x0r-playwright /tmp/x0r-site-qa-venv/bin/python -m playwright install chromium
 X0R_QA_URL=http://127.0.0.1:8765/ PLAYWRIGHT_BROWSERS_PATH=/tmp/x0r-playwright /tmp/x0r-site-qa-venv/bin/python qa/check_site.py
+X0R_QA_URL=http://127.0.0.1:8765/ PLAYWRIGHT_BROWSERS_PATH=/tmp/x0r-playwright /tmp/x0r-site-qa-venv/bin/python qa/check_micro_demo.py
+X0R_QA_URL=http://127.0.0.1:8765/ PLAYWRIGHT_BROWSERS_PATH=/tmp/x0r-playwright /tmp/x0r-site-qa-venv/bin/python qa/check_product.py
 ```
 
 The URL must end with `/`. `QA_OUT` selects a screenshot/JSON output directory;
