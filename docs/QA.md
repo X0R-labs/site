@@ -99,3 +99,37 @@ one-time entrance; all motion respects the reduced-motion and pause guards.
 
 PR #4 initially deployed successfully with live six-width checks. This refinement
 is delivered through PR #5; its final CI/Pages/live results are recorded in that PR.
+
+## X0R Core product page
+
+Both offline Core commands reproduced their expected JSON from a clean export
+of the pinned commit. The chart counts, tampered row, and operator outcomes
+match that output. All 15 Core links and their fragments were checked against
+the pinned files, and the existing pinned links were preserved.
+
+Local Brave checks covered 320, 375, 390, 430, 768 and 1280px. The page had no
+document or element overflow, missing local anchors, unloaded logo or script
+errors in those checks. The local preview also covered navigation into the
+product page, keyboard skip focus, play/replay, finite playback, global pause,
+offscreen pause, simulated hidden-tab pause, no JavaScript, and reduced motion.
+The chart tables appeared in the browser’s accessibility tree. Contrast spot
+checks covered text, chart labels and controls.
+
+The sandbox blocked the local HTTP server, and the documented Playwright build
+could not be installed locally. The full [product QA script](../qa/check_product.py)
+and axe checks are wired into CI. HTTP asset checks, CI, physical Safari, and a
+screen-reader audit remain unverified.
+
+### Product motion upgrade
+
+The hero plays one 4.6-second pass. The motion suite checks that each sequence
+finishes within six seconds and covers replay, the shared pause control,
+offscreen pause, simulated tab hiding, reduced motion, and the static page with
+JavaScript disabled. Layout and console checks cover nine widths from 320 to
+1280px, including both sides of the 700px breakpoint.
+
+Local syntax and static checks passed. The workspace blocked the HTTP listener
+and the isolated Chromium process exited before page load, so the browser suite
+and screenshot captures remain pending. With the local preview running and Chromium installed, set `QA_MOTION_SHOTS=docs/qa/product` when running
+[product QA](../qa/check_product.py) to save the hero split and tamper recheck
+frames at 1280px and 390px.
