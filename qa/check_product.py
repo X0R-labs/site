@@ -153,12 +153,13 @@ def scroll_to(page, selector):
     page.locator(selector).evaluate('e => e.scrollIntoView({block:"center", behavior:"instant"})')
 
 
-def check_pause(page, state, *, include_finished=False):
-    page.wait_for_function("""([state, includeFinished]) => {
+def check_pause(page, state, *, include_finished=False, allow_done=False):
+    # allow_done: after resuming, short animations may already have finished.
+    page.wait_for_function("""([state, includeFinished, allowDone]) => {
       const animations = window.motionAnimations.filter(a => includeFinished || a.playState !== 'finished');
-      return animations.length && animations.every(a => a.playState === state &&
+      return (animations.length || allowDone) && animations.every(a => a.playState === state && !a.pending &&
         getComputedStyle(a.effect.target).animationPlayState.split(', ').every(value => value === state));
-    }""", arg=[state, include_finished], timeout=2_000)
+    }""", arg=[state, include_finished, allow_done], timeout=2_000)
 
 
 def wait_for_finish(page):
@@ -193,7 +194,7 @@ def check_motion(browser, group, *, intersection_observer=True):
     check_pause(page, 'running')
 
     # Exercise the keyboard control without moving the diagrams out of view.
-    page.locator('#motion-toggle').focus()
+    page.locator('#motion-toggle').evaluate('e => e.focus({preventScroll: true})')
     page.keyboard.press('Enter')
     expect(page.get_by_role('button', name='Resume motion')).to_be_focused()
     check_pause(page, 'paused')
@@ -201,7 +202,7 @@ def check_motion(browser, group, *, intersection_observer=True):
     page.evaluate('() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
     assert page.evaluate('window.motionAnimations.map(a => a.currentTime)') == elapsed
     page.keyboard.press('Enter')
-    check_pause(page, 'running')
+    check_pause(page, 'running', allow_done=True)
 
     # Dispatch the same event as a tab switch, without relying on OS focus.
     if target in ('#hero-sequence', '#story-sequence'):
@@ -209,12 +210,12 @@ def check_motion(browser, group, *, intersection_observer=True):
           document.dispatchEvent(new Event('visibilitychange'));""")
         check_pause(page, 'paused')
         page.evaluate("delete document.hidden; document.dispatchEvent(new Event('visibilitychange'))")
-        check_pause(page, 'running')
+        check_pause(page, 'running', allow_done=True)
         offscreen = 'document.body.scrollHeight' if target == '#hero-sequence' else '0'
         page.evaluate(f'scrollTo({{top:{offscreen},behavior:"instant"}})')
         check_pause(page, 'paused')
         scroll_to(page, target)
-        check_pause(page, 'running')
+        check_pause(page, 'running', allow_done=True)
 
     wait_for_finish(page)
     if play_label:
