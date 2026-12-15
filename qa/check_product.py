@@ -121,6 +121,8 @@ def check_width(browser, width):
                         style='.site-header{position:relative!important}')
     audit = None
     if AXE:
+        # Check contrast on settled states, not on text mid-fade.
+        page.evaluate('document.getAnimations().forEach(a => a.finish())')
         page.add_script_tag(path=AXE)
         audit = page.evaluate('''async () => {
           const r = await axe.run(document, {runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22a','wcag22aa']}});
